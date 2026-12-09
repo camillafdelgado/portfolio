@@ -16,6 +16,8 @@ type Project = {
 	alt: string;
 	shape: 'tall' | 'wide'; // tall: phone; wide: screen
 	ratio: number; // the media's width / height
+	bg?: string; // the video's background, to fill around it in the window
+	win?: { src: string; video: string; ratio: number }; // a different cut for the window
 	row: number; // which row of the page it sits in
 	name: string;
 	blurb: string; // one line under the tile: what it is
@@ -35,10 +37,9 @@ const projects: Project[] = [
 		ratio: 1440 / 802,
 		row: 0,
 		name: 'Figma Summer Camp',
-		blurb: 'Motion explorations done for Figma Summer Camp.',
-		// DRAFT: bio, stack and year for Camilla to fill in.
+		blurb: 'Motion explorations taught by Miggi from Figma through a one-week summer camp.',
 		bio: '',
-		stack: [],
+		stack: ['Figma Motion'],
 		year: '',
 	},
 	{
@@ -47,6 +48,7 @@ const projects: Project[] = [
 		alt: 'Near demo on a phone: adding a keepsake. The camera frames grandma’s handwritten recipe, it’s named, and the recipe lifts out of its photo onto her Visit page.',
 		shape: 'tall',
 		ratio: 900 / 1818,
+		bg: '#d7d5cf',
 		row: 0,
 		name: 'Near',
 		// DRAFT one-liners: Camilla to edit.
@@ -54,22 +56,21 @@ const projects: Project[] = [
 		// DRAFT bio, written from the prototype: Camilla to edit.
 		bio: 'A shared space for a family to keep someone they’ve lost close. It marks the days that mattered to her, lets relatives leave a flower in her vase, and gathers her photos, recipes, letters and songs on a board anyone can rearrange.',
 		stack: ['Claude Code', 'Figma', 'Vercel'],
-		year: '2026',
+		year: '',
 		link: { label: 'Open prototype', href: 'https://near-design.vercel.app/' },
-		demo: 'https://near-design.vercel.app/',
 	},
 	{
 		src: '/play/youthcare-poster.webp',
 		video: '/play/youthcare.mp4',
-		alt: 'YouthCare homepage scrolling top to bottom: a bold orange and black hero, “Every young person deserves a safe place to sleep tonight”, youth stories, news, services and a donate section.',
-		shape: 'wide', // a website: full width on phones
-		ratio: 900 / 1200,
+		alt: 'YouthCare homepage and donate page side by side, scrolling top to bottom: a bold orange and black hero, youth stories, news and services beside the donation form and its questions.',
+		shape: 'wide',
+		ratio: 1280 / 900,
+		bg: '#efe4d2',
 		row: 0,
 		name: 'YouthCare',
-		// DRAFT one-liner: Camilla to edit. Bio, stack and year to fill in.
-		blurb: 'A website redesign for a Seattle nonprofit helping young people find a safe place to sleep.',
+		blurb: 'Website redesign done for HCDE 508: Visual Communication.',
 		bio: '',
-		stack: [],
+		stack: ['Figma'],
 		year: '',
 	},
 	{
@@ -80,10 +81,9 @@ const projects: Project[] = [
 		ratio: 1600 / 900,
 		row: 1,
 		name: 'AI Stories',
-		blurb: 'A study collecting stories of what people tell AI and no one else.',
-		// DRAFT: bio, stack and year for Camilla to fill in.
+		blurb: 'Research artifact created to collect stories about a central question: “What do people tell AI that they don’t tell anybody else?”',
 		bio: '',
-		stack: [],
+		stack: ['Figma', 'Claude Code', 'Vercel', 'Supabase'],
 		year: '',
 	},
 	{
@@ -92,12 +92,12 @@ const projects: Project[] = [
 		alt: 'Healthify demo on a phone: scrolling the Today screen through steps, heart rate and sleep cards, each with a short note.',
 		shape: 'tall',
 		ratio: 720 / 1280,
+		bg: '#edeef2',
 		row: 1,
 		name: 'Healthify',
-		blurb: 'A health tracker that turns your steps, heart rate and sleep into plain-language nudges.',
-		// DRAFT: bio, stack and year for Camilla to fill in.
+		blurb: 'Web app that allows users to make sense of their health information through an AI assistant.',
 		bio: '',
-		stack: [],
+		stack: ['Figma', 'Claude Code'],
 		year: '',
 	},
 	{
@@ -107,10 +107,9 @@ const projects: Project[] = [
 		ratio: 1400 / 745,
 		row: 1,
 		name: 'Japan vs US Web Design Patterns',
-		// DRAFT one-liner: Camilla to edit. Bio, stack and year to fill in.
-		blurb: 'A side-by-side look at how Japan and the US design the same homepage.',
+		blurb: 'Website comparison tool to distinguish design patterns across the two cultures.',
 		bio: '',
-		stack: [],
+		stack: ['Figma', 'Claude Code'],
 		year: '',
 		link: { label: 'Visit site', href: 'https://japan-us-web-design.vercel.app/' },
 	},
@@ -174,13 +173,15 @@ const rows = [...new Set(projects.map((p) => p.row))].map((r) =>
 				<iframe title="Live prototype" loading="lazy" hidden></iframe>
 			</div>
 			<div class="win-body">
-				<h2 id="win-name" class="win-name"></h2>
-				<dl class="win-rows">
-					<div><dt>Built with</dt><dd class="win-stack"></dd></div>
-					<div><dt>Year</dt><dd class="win-year"></dd></div>
-				</dl>
-				<p class="win-bio"></p>
-				<a class="win-link" target="_blank" rel="noopener"></a>
+				<h2 id="win-name" class="win-name"><span class="win-title"></span> <span class="win-year"></span></h2>
+				<p class="win-blurb"></p>
+				<div class="win-foot">
+					<div class="win-built">
+						<span class="win-label">Built with</span>
+						<span class="win-stack"></span>
+					</div>
+					<a class="win-link" target="_blank" rel="noopener"></a>
+				</div>
 			</div>
 		</div>
 		<nav class="pager" aria-label="Projects">
@@ -204,7 +205,10 @@ const rows = [...new Set(projects.map((p) => p.row))].map((r) =>
 		alt: string;
 		shape: 'tall' | 'wide';
 		ratio: number;
+		bg?: string;
+		win?: { src: string; video: string; ratio: number };
 		name: string;
+		blurb: string;
 		bio: string;
 		stack: string[];
 		year: string;
@@ -230,24 +234,26 @@ const rows = [...new Set(projects.map((p) => p.row))].map((r) =>
 	function fill(i: number) {
 		current = (i + projects.length) % projects.length;
 		const p = projects[current];
-		// The window's media copies the tile's proportions.
-		dialog.style.setProperty('--ratio', String(p.ratio));
+		// The window shows the tile's media, or its own landscape cut if it has one.
+		const m = { src: p.win?.src ?? p.src, video: p.win?.video ?? p.video, ratio: p.win?.ratio ?? p.ratio };
+		dialog.style.setProperty('--ratio', String(m.ratio));
+		dialog.style.setProperty('--media-bg', p.bg ?? 'var(--color-surface)');
 		dialog.dataset.shape = p.shape;
 		const img = $<HTMLImageElement>('.win-media img');
-		img.src = p.src;
+		img.src = m.src;
 		img.alt = p.alt;
 		// A live demo replaces the screenshot; leaving it unloads the page.
 		const frame = $<HTMLIFrameElement>('.win-media iframe');
 		dialog.dataset.demo = p.demo ? 'true' : 'false';
 		const vid = $<HTMLVideoElement>('.win-media video');
-		const showVideo = !p.demo && !!p.video;
+		const showVideo = !p.demo && !!m.video;
 		img.hidden = !!p.demo || showVideo;
 		frame.hidden = !p.demo;
 		vid.hidden = !showVideo;
 		if (showVideo) {
-			vid.poster = p.src;
+			vid.poster = m.src;
 			vid.setAttribute('aria-label', p.alt);
-			if (vid.getAttribute('src') !== p.video) vid.src = p.video!;
+			if (vid.getAttribute('src') !== m.video) vid.src = m.video!;
 			if (!reduceMotion) vid.play().catch(() => {});
 		} else {
 			vid.pause();
@@ -259,13 +265,12 @@ const rows = [...new Set(projects.map((p) => p.row))].map((r) =>
 		} else {
 			frame.removeAttribute('src');
 		}
-		$('.win-name').textContent = p.name;
-		$('.win-bio').textContent = p.bio;
-		$('.win-bio').hidden = !p.bio;
-		$('.win-stack').textContent = p.stack.join(', ');
-		$('.win-stack').parentElement!.hidden = !p.stack.length;
+		$('.win-title').textContent = p.name;
 		$('.win-year').textContent = p.year;
-		$('.win-year').parentElement!.hidden = !p.year;
+		$('.win-blurb').textContent = p.blurb;
+		$('.win-blurb').hidden = !p.blurb;
+		$('.win-stack').textContent = p.stack.join(', ');
+		$('.win-built').hidden = !p.stack.length;
 		const link = $<HTMLAnchorElement>('.win-link');
 		link.hidden = !p.link;
 		if (p.link) {
@@ -427,11 +432,11 @@ const rows = [...new Set(projects.map((p) => p.row))].map((r) =>
 		}
 	}
 
-	/* ---- The project window: wide, like Cindy Ly's. The project shows large
-	   on the left; name, rows and bio sit in a narrow column on the right. */
+	/* ---- The project window, like Caleb Wu's: one card, the project large on
+	   top, then its name, one line, and what it was built with. Screens get a
+	   wide card; phones a narrow one. */
 	.window {
-		width: fit-content;
-		max-width: calc(100% - 48px);
+		width: min(var(--card-w, 760px), 100% - 32px);
 		max-width: none;
 		max-height: none;
 		padding: 0;
@@ -454,10 +459,8 @@ const rows = [...new Set(projects.map((p) => p.row))].map((r) =>
 
 	.card {
 		position: relative;
-		display: grid;
-		grid-template-columns: auto 300px;
 		overflow: hidden;
-		border: 1px solid rgb(64 64 64 / 0.2);
+		border: 1px solid rgb(64 64 64 / 0.12);
 		border-radius: 16px;
 		background: var(--color-bg);
 		box-shadow: 0 32px 64px -24px rgb(30 26 21 / 0.3);
@@ -465,8 +468,8 @@ const rows = [...new Set(projects.map((p) => p.row))].map((r) =>
 
 	.close {
 		position: absolute;
-		top: 14px;
-		right: 14px;
+		top: 12px;
+		right: 12px;
 		z-index: 1;
 		display: grid;
 		place-items: center;
@@ -475,13 +478,12 @@ const rows = [...new Set(projects.map((p) => p.row))].map((r) =>
 		padding: 0;
 		border: none;
 		border-radius: 8px;
-		background: none;
-		color: var(--color-muted);
+		background: rgb(30 26 21 / 0.45);
+		color: #fff;
 		cursor: pointer;
 	}
 	.close:hover {
-		background: rgb(30 26 21 / 0.06);
-		color: var(--color-heading);
+		background: rgb(30 26 21 / 0.65);
 	}
 
 	.close svg,
@@ -495,18 +497,14 @@ const rows = [...new Set(projects.map((p) => p.row))].map((r) =>
 		stroke-linejoin: round;
 	}
 
-	/* Same as the tile it came from, just bigger: its proportions. */
+	/* The project at its own proportions, full card width. Phones would be far
+	   too tall that way: they stand centred on a stage of their own background
+	   colour, as tall as the screen allows. */
 	.win-media {
-		box-sizing: border-box;
-		height: min(520px, 100vh - 160px);
+		width: 100%;
 		aspect-ratio: var(--ratio);
-	}
-
-	/* A live demo gets a bigger, phone-shaped area so it's usable. */
-	.window[data-demo='true'][data-shape='tall'] .win-media {
-		height: min(720px, 100vh - 120px);
-		aspect-ratio: 393 / 852;
-		padding: 12px;
+		max-height: min(600px, 100vh - 280px);
+		background: var(--media-bg);
 	}
 
 	.win-media iframe {
@@ -514,7 +512,6 @@ const rows = [...new Set(projects.map((p) => p.row))].map((r) =>
 		width: 100%;
 		height: 100%;
 		border: none;
-		border-radius: 12px;
 		background: #fff;
 	}
 
@@ -527,65 +524,79 @@ const rows = [...new Set(projects.map((p) => p.row))].map((r) =>
 		display: block;
 		width: 100%;
 		height: 100%;
-		object-fit: cover;
+		object-fit: contain;
+	}
+	/* A phone recording's own background has soft shadow at its sides:
+	   fade them into the stage so there's no visible edge. */
+	.window[data-shape='tall'] .win-media video,
+	.window[data-shape='tall'] .win-media img {
+		width: auto;
+		max-width: 100%;
+		margin-inline: auto;
+		mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
 	}
 
 	.win-body {
 		display: flex;
 		flex-direction: column;
-		gap: 20px;
-		padding: 28px 24px 24px;
-		border-left: 1px solid rgb(64 64 64 / 0.12);
-		background: var(--color-surface);
+		gap: 4px;
+		padding: 20px 24px 24px;
 	}
 
 	.win-name {
 		margin: 0;
-		padding-right: 32px; /* room for the close button */
-		font-size: 22px;
-		font-weight: 600;
-		line-height: 1.25;
-		letter-spacing: -0.01em;
+		font-size: 17px;
+		font-weight: 500;
+		line-height: 1.4;
 		color: var(--color-heading);
 	}
-
-	/* Label on the left, value on the right. */
-	.win-rows {
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
-		margin: 0;
-		font-size: 14px;
-	}
-	.win-rows div {
-		display: flex;
-		justify-content: space-between;
-		gap: 16px;
-	}
-	.win-rows div[hidden] {
-		display: none;
-	}
-	.win-rows dt {
-		white-space: nowrap;
+	.win-year {
+		font-size: 15px;
+		font-weight: 400;
 		color: var(--color-muted);
 	}
-	.win-rows dd {
-		margin: 0;
-		text-align: right;
-		color: var(--color-heading);
-	}
 
-	.win-bio {
+	.win-blurb {
 		margin: 0;
 		font-size: 15px;
-		line-height: 1.6;
-		color: var(--color-text);
+		line-height: 1.55;
+		color: var(--color-muted);
+	}
+
+	/* Built with on the left, the link on the right. */
+	.win-foot {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 16px;
+		margin-top: 16px;
+	}
+	.win-foot:has(.win-built[hidden]):has(.win-link[hidden]) {
+		display: none;
+	}
+	.win-built {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		font-size: 15px;
+		line-height: 1.5;
+	}
+	.win-built[hidden] {
+		display: none;
+	}
+	.win-label {
+		font-weight: 500;
+		color: var(--color-heading);
+	}
+	.win-stack {
+		color: var(--color-muted);
 	}
 
 	.win-link {
-		margin-top: auto;
-		font-size: 14px;
+		margin-left: auto;
+		font-size: 15px;
 		font-weight: 500;
+		white-space: nowrap;
 		color: var(--color-heading);
 		text-decoration: underline;
 		text-underline-offset: 3px;
@@ -646,28 +657,6 @@ const rows = [...new Set(projects.map((p) => p.row))].map((r) =>
 		}
 		.tile {
 			transition: none;
-		}
-	}
-
-	@media (max-width: 760px) {
-		.card {
-			grid-template-columns: minmax(0, 1fr);
-		}
-		.win-media {
-			width: 100%;
-			height: auto;
-			margin-inline: auto;
-		}
-		.window[data-shape='tall'] .win-media {
-			width: min(100%, 52vh * var(--ratio));
-		}
-		.win-body {
-			border-left: none;
-			border-top: 1px solid rgb(64 64 64 / 0.12);
-			padding: 20px;
-		}
-		.window {
-			width: calc(100% - 32px);
 		}
 	}
 
