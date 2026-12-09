@@ -1,0 +1,699 @@
+---
+/**
+ * DRAFT: the Playground, rows of things Camilla designed and built. Each
+ * tile shows its demo at its own proportions, edge to edge, and every tile in
+ * a row is the same height, so tops, bottoms and captions line up. Under each
+ * tile: name, year and one line. Clicking opens a
+ * window with the bio, tech stack and link, with arrows to step
+ * through the rest. A project with a `demo` URL runs live in the window
+ * instead of the screenshot. Projects other than Near are placeholders.
+ */
+import Layout from '../layouts/Layout.astro';
+
+type Project = {
+	src: string; // still image (the video's poster when there's a video)
+	video?: string; // a looping demo recording for the tile
+	alt: string;
+	shape: 'tall' | 'wide'; // tall: phone; wide: screen
+	ratio: number; // the media's width / height
+	row: number; // which row of the page it sits in
+	name: string;
+	blurb: string; // one line under the tile: what it is
+	bio: string;
+	stack: string[];
+	year: string;
+	link?: { label: string; href: string };
+	demo?: string; // a live page to run in the window instead of the screenshot
+};
+
+const projects: Project[] = [
+	{
+		src: '/play/summer-camp-poster.webp',
+		video: '/play/summer-camp.mp4',
+		alt: 'Motion explorations for Figma Summer Camp: a glossy pink gummy bear on wavy stripes, a puffy star and flower on rippling water, a glass heart with a butterfly, and three textured flowers spinning.',
+		shape: 'wide',
+		ratio: 1440 / 802,
+		row: 0,
+		name: 'Figma Summer Camp',
+		blurb: 'Motion explorations done for Figma Summer Camp.',
+		// DRAFT: bio, stack and year for Camilla to fill in.
+		bio: '',
+		stack: [],
+		year: '',
+	},
+	{
+		src: '/play/near-poster.webp',
+		video: '/play/near-demo.mp4',
+		alt: 'Near demo on a phone: adding a keepsake. The camera frames grandma’s handwritten recipe, it’s named, and the recipe lifts out of its photo onto her Visit page.',
+		shape: 'tall',
+		ratio: 900 / 1818,
+		row: 0,
+		name: 'Near',
+		// DRAFT one-liners: Camilla to edit.
+		blurb: 'A shared space for a family to remember someone they’ve lost.',
+		// DRAFT bio, written from the prototype: Camilla to edit.
+		bio: 'A shared space for a family to keep someone they’ve lost close. It marks the days that mattered to her, lets relatives leave a flower in her vase, and gathers her photos, recipes, letters and songs on a board anyone can rearrange.',
+		stack: ['Claude Code', 'Figma', 'Vercel'],
+		year: '2026',
+		link: { label: 'Open prototype', href: 'https://near-design.vercel.app/' },
+		demo: 'https://near-design.vercel.app/',
+	},
+	{
+		src: '/play/youthcare-poster.webp',
+		video: '/play/youthcare.mp4',
+		alt: 'YouthCare homepage scrolling top to bottom: a bold orange and black hero, “Every young person deserves a safe place to sleep tonight”, youth stories, news, services and a donate section.',
+		shape: 'wide', // a website: full width on phones
+		ratio: 900 / 1200,
+		row: 0,
+		name: 'YouthCare',
+		// DRAFT one-liner: Camilla to edit. Bio, stack and year to fill in.
+		blurb: 'A website redesign for a Seattle nonprofit helping young people find a safe place to sleep.',
+		bio: '',
+		stack: [],
+		year: '',
+	},
+	{
+		src: '/play/ai-stories-poster.webp',
+		video: '/play/ai-stories.mp4',
+		alt: 'AI Stories demo: a canvas asking “Tell us a story about a time you told AI something you didn’t tell anybody else”, with a story being typed.',
+		shape: 'wide',
+		ratio: 1600 / 900,
+		row: 1,
+		name: 'AI Stories',
+		blurb: 'A study collecting stories of what people tell AI and no one else.',
+		// DRAFT: bio, stack and year for Camilla to fill in.
+		bio: '',
+		stack: [],
+		year: '',
+	},
+	{
+		src: '/play/healthify-poster.webp',
+		video: '/play/healthify-demo.mp4',
+		alt: 'Healthify demo on a phone: scrolling the Today screen through steps, heart rate and sleep cards, each with a short note.',
+		shape: 'tall',
+		ratio: 720 / 1280,
+		row: 1,
+		name: 'Healthify',
+		blurb: 'A health tracker that turns your steps, heart rate and sleep into plain-language nudges.',
+		// DRAFT: bio, stack and year for Camilla to fill in.
+		bio: '',
+		stack: [],
+		year: '',
+	},
+	{
+		src: '/play/web-design-compare.webp',
+		alt: 'Japanese vs. American web design: the Starbucks homepages from both countries, side by side.',
+		shape: 'wide',
+		ratio: 1400 / 745,
+		row: 1,
+		name: 'Japan vs US Web Design Patterns',
+		// DRAFT one-liner: Camilla to edit. Bio, stack and year to fill in.
+		blurb: 'A side-by-side look at how Japan and the US design the same homepage.',
+		bio: '',
+		stack: [],
+		year: '',
+		link: { label: 'Visit site', href: 'https://japan-us-web-design.vercel.app/' },
+	},
+];
+
+const rows = [...new Set(projects.map((p) => p.row))].map((r) =>
+	projects.map((p, i) => ({ ...p, i })).filter((p) => p.row === r),
+);
+---
+
+<Layout title="Playground — Camilla Delgado" noindex>
+	<main class="container">
+		<header class="intro">
+			<h1 class="hero-title">Designing with intention</h1>
+			<p class="intro-sub">A collection of my ideas, builds, and design explorations ٩(ˊᗜˋ*)و ♡</p>
+		</header>
+		<section class="bento" aria-label="Projects">
+			{
+				rows.map((row) => (
+					<div class="row">
+					{row.map((p) => (
+					<article class:list={['item', p.shape]} style={`--i: ${p.i}; --r: ${p.ratio}`}>
+					<button
+						type="button"
+						class="tile"
+						data-open={p.i}
+						aria-label={`${p.name}: open details`}
+					>
+						<span class="shot">
+							{p.video ? (
+								<video src={p.video} poster={p.src} autoplay muted loop playsinline preload="metadata" aria-label={p.alt} data-demo-video />
+							) : (
+								<img src={p.src} alt={p.alt} />
+							)}
+						</span>
+					</button>
+					<div class="caption">
+						<h2 class="cap-name">
+							{p.name}
+							{p.year && <span class="cap-year">{p.year}</span>}
+						</h2>
+						<p class="cap-blurb">{p.blurb}</p>
+					</div>
+					</article>
+					))}
+					</div>
+				))
+			}
+		</section>
+	</main>
+
+	<!-- The project window: one dialog, filled from the projects data. -->
+	<dialog class="window" aria-labelledby="win-name">
+		<div class="card">
+			<button type="button" class="close" data-close aria-label="Close">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+			</button>
+			<div class="win-media">
+				<img alt="" />
+				<video muted loop playsinline hidden></video>
+				<iframe title="Live prototype" loading="lazy" hidden></iframe>
+			</div>
+			<div class="win-body">
+				<h2 id="win-name" class="win-name"></h2>
+				<dl class="win-rows">
+					<div><dt>Built with</dt><dd class="win-stack"></dd></div>
+					<div><dt>Year</dt><dd class="win-year"></dd></div>
+				</dl>
+				<p class="win-bio"></p>
+				<a class="win-link" target="_blank" rel="noopener"></a>
+			</div>
+		</div>
+		<nav class="pager" aria-label="Projects">
+			<button type="button" data-step="-1" aria-label="Previous project">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+			</button>
+			<span class="count" aria-live="polite"></span>
+			<button type="button" data-step="1" aria-label="Next project">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+			</button>
+		</nav>
+	</dialog>
+
+	<script is:inline type="application/json" id="projects-data" set:html={JSON.stringify(projects)} />
+</Layout>
+
+<script>
+	type Project = {
+		src: string;
+		video?: string;
+		alt: string;
+		shape: 'tall' | 'wide';
+		ratio: number;
+		name: string;
+		bio: string;
+		stack: string[];
+		year: string;
+		link?: { label: string; href: string };
+		demo?: string;
+	};
+
+	// Reduced motion: tile demos stay on their first frame.
+	const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+	if (reduceMotion) {
+		document.querySelectorAll<HTMLVideoElement>('[data-demo-video]').forEach((v) => {
+			v.removeAttribute('autoplay');
+			v.pause();
+		});
+	}
+
+	const projects: Project[] = JSON.parse(document.getElementById('projects-data')!.textContent || '[]');
+	const dialog = document.querySelector<HTMLDialogElement>('.window')!;
+	const $ = <T extends HTMLElement>(s: string) => dialog.querySelector<T>(s)!;
+	let current = 0;
+	let opener: HTMLElement | null = null;
+
+	function fill(i: number) {
+		current = (i + projects.length) % projects.length;
+		const p = projects[current];
+		// The window's media copies the tile's proportions.
+		dialog.style.setProperty('--ratio', String(p.ratio));
+		dialog.dataset.shape = p.shape;
+		const img = $<HTMLImageElement>('.win-media img');
+		img.src = p.src;
+		img.alt = p.alt;
+		// A live demo replaces the screenshot; leaving it unloads the page.
+		const frame = $<HTMLIFrameElement>('.win-media iframe');
+		dialog.dataset.demo = p.demo ? 'true' : 'false';
+		const vid = $<HTMLVideoElement>('.win-media video');
+		const showVideo = !p.demo && !!p.video;
+		img.hidden = !!p.demo || showVideo;
+		frame.hidden = !p.demo;
+		vid.hidden = !showVideo;
+		if (showVideo) {
+			vid.poster = p.src;
+			vid.setAttribute('aria-label', p.alt);
+			if (vid.getAttribute('src') !== p.video) vid.src = p.video!;
+			if (!reduceMotion) vid.play().catch(() => {});
+		} else {
+			vid.pause();
+			vid.removeAttribute('src');
+		}
+		if (p.demo) {
+			frame.title = `${p.name}: live prototype`;
+			if (frame.src !== p.demo) frame.src = p.demo;
+		} else {
+			frame.removeAttribute('src');
+		}
+		$('.win-name').textContent = p.name;
+		$('.win-bio').textContent = p.bio;
+		$('.win-bio').hidden = !p.bio;
+		$('.win-stack').textContent = p.stack.join(', ');
+		$('.win-stack').parentElement!.hidden = !p.stack.length;
+		$('.win-year').textContent = p.year;
+		$('.win-year').parentElement!.hidden = !p.year;
+		const link = $<HTMLAnchorElement>('.win-link');
+		link.hidden = !p.link;
+		if (p.link) {
+			link.href = p.link.href;
+			link.textContent = `${p.link.label} ↗`;
+		}
+		$('.count').textContent = `${current + 1}/${projects.length}`;
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-open]').forEach((tile) => {
+		tile.addEventListener('click', () => {
+			opener = tile;
+			fill(Number(tile.dataset.open));
+			dialog.showModal();
+		});
+	});
+
+	dialog.querySelectorAll<HTMLElement>('[data-step]').forEach((b) =>
+		b.addEventListener('click', () => fill(current + Number(b.dataset.step))),
+	);
+	$('[data-close]').addEventListener('click', () => dialog.close());
+
+	// Click outside the card closes it; arrow keys step through projects.
+	dialog.addEventListener('click', (e) => {
+		if (e.target === dialog) dialog.close();
+	});
+	dialog.addEventListener('keydown', (e) => {
+		if (e.key === 'ArrowRight') fill(current + 1);
+		if (e.key === 'ArrowLeft') fill(current - 1);
+	});
+	dialog.addEventListener('close', () => {
+		$<HTMLIFrameElement>('.win-media iframe').removeAttribute('src');
+		$<HTMLVideoElement>('.win-media video').pause();
+		opener?.focus();
+	});
+</script>
+
+<style>
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	/* Rows of projects. In a row, each project grows by its media's width /
+	   height ratio, which makes every tile in the row the same height and the
+	   row exactly full width. */
+	.bento {
+		display: flex;
+		flex-direction: column;
+		gap: 64px;
+		padding-block: 0 160px;
+	}
+	.row {
+		display: flex;
+		align-items: flex-start;
+		gap: 32px;
+	}
+
+	/* Title and subtitle, with plenty of room before the projects. */
+	.intro {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		max-width: 560px;
+		padding-block: 96px 88px;
+	}
+	.intro-sub {
+		font-size: 17px;
+		line-height: 1.55;
+		color: var(--color-muted);
+	}
+
+	.tile {
+		position: relative;
+		display: block;
+		width: 100%;
+		padding: 0;
+		overflow: hidden;
+		border: none;
+		border-radius: 16px;
+		background: var(--color-bg);
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+	}
+
+	/* Each project: the tile, then its name, year and one line under it. */
+	.item {
+		display: flex;
+		flex-direction: column;
+		flex: var(--r) 1 0;
+		gap: 16px;
+		min-width: 0;
+		animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+		animation-delay: calc(var(--i) * 90ms);
+	}
+
+	.tile {
+		aspect-ratio: var(--r);
+	}
+
+	.caption {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		padding-inline: 2px;
+	}
+	.cap-name {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 12px;
+		margin: 0;
+		font-size: 15px;
+		font-weight: 500;
+		line-height: 1.4;
+		color: var(--color-heading);
+	}
+	.cap-year {
+		font-size: 14px;
+		font-weight: 400;
+		color: var(--color-muted);
+	}
+	.cap-blurb {
+		margin: 0;
+		font-size: 14px;
+		line-height: 1.5;
+		color: var(--color-muted);
+	}
+
+
+	.tile:focus-visible {
+		outline: 2px solid var(--color-heading);
+		outline-offset: 3px;
+	}
+
+	.shot {
+		display: block;
+		height: 100%;
+		overflow: hidden;
+	}
+
+	.shot img,
+	.shot video {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	@keyframes rise {
+		from {
+			opacity: 0;
+			translate: 0 24px;
+		}
+	}
+
+	/* ---- The project window: wide, like Cindy Ly's. The project shows large
+	   on the left; name, rows and bio sit in a narrow column on the right. */
+	.window {
+		width: fit-content;
+		max-width: calc(100% - 48px);
+		max-width: none;
+		max-height: none;
+		padding: 0;
+		border: none;
+		background: none;
+		overflow: visible;
+	}
+
+	.window::backdrop {
+		background: rgb(248 248 248 / 0.6);
+		backdrop-filter: blur(12px);
+	}
+
+	.window[open] .card {
+		animation: pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+	}
+	.window[open]::backdrop {
+		animation: fade 0.25s ease;
+	}
+
+	.card {
+		position: relative;
+		display: grid;
+		grid-template-columns: auto 300px;
+		overflow: hidden;
+		border: 1px solid rgb(64 64 64 / 0.2);
+		border-radius: 16px;
+		background: var(--color-bg);
+		box-shadow: 0 32px 64px -24px rgb(30 26 21 / 0.3);
+	}
+
+	.close {
+		position: absolute;
+		top: 14px;
+		right: 14px;
+		z-index: 1;
+		display: grid;
+		place-items: center;
+		width: 28px;
+		height: 28px;
+		padding: 0;
+		border: none;
+		border-radius: 8px;
+		background: none;
+		color: var(--color-muted);
+		cursor: pointer;
+	}
+	.close:hover {
+		background: rgb(30 26 21 / 0.06);
+		color: var(--color-heading);
+	}
+
+	.close svg,
+	.pager svg {
+		width: 14px;
+		height: 14px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2.2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	/* Same as the tile it came from, just bigger: its proportions. */
+	.win-media {
+		box-sizing: border-box;
+		height: min(520px, 100vh - 160px);
+		aspect-ratio: var(--ratio);
+	}
+
+	/* A live demo gets a bigger, phone-shaped area so it's usable. */
+	.window[data-demo='true'][data-shape='tall'] .win-media {
+		height: min(720px, 100vh - 120px);
+		aspect-ratio: 393 / 852;
+		padding: 12px;
+	}
+
+	.win-media iframe {
+		display: block;
+		width: 100%;
+		height: 100%;
+		border: none;
+		border-radius: 12px;
+		background: #fff;
+	}
+
+	.win-media [hidden] {
+		display: none !important;
+	}
+
+	.win-media img,
+	.win-media video {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.win-body {
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+		padding: 28px 24px 24px;
+		border-left: 1px solid rgb(64 64 64 / 0.12);
+		background: var(--color-surface);
+	}
+
+	.win-name {
+		margin: 0;
+		padding-right: 32px; /* room for the close button */
+		font-size: 22px;
+		font-weight: 600;
+		line-height: 1.25;
+		letter-spacing: -0.01em;
+		color: var(--color-heading);
+	}
+
+	/* Label on the left, value on the right. */
+	.win-rows {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		margin: 0;
+		font-size: 14px;
+	}
+	.win-rows div {
+		display: flex;
+		justify-content: space-between;
+		gap: 16px;
+	}
+	.win-rows div[hidden] {
+		display: none;
+	}
+	.win-rows dt {
+		white-space: nowrap;
+		color: var(--color-muted);
+	}
+	.win-rows dd {
+		margin: 0;
+		text-align: right;
+		color: var(--color-heading);
+	}
+
+	.win-bio {
+		margin: 0;
+		font-size: 15px;
+		line-height: 1.6;
+		color: var(--color-text);
+	}
+
+	.win-link {
+		margin-top: auto;
+		font-size: 14px;
+		font-weight: 500;
+		color: var(--color-heading);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	.pager {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		gap: 8px;
+		margin-top: 16px;
+	}
+
+	.pager button,
+	.count {
+		display: grid;
+		place-items: center;
+		min-width: 32px;
+		height: 32px;
+		padding: 0 10px;
+		border: none;
+		border-radius: 8px;
+		background: rgb(30 26 21 / 0.6);
+		font-family: var(--font-mono);
+		font-size: 13px;
+		color: #fff;
+	}
+
+	.pager button {
+		padding: 0;
+		cursor: pointer;
+	}
+
+	.close:focus-visible,
+	.pager button:focus-visible,
+	.win-link:focus-visible {
+		outline: 2px solid var(--color-heading);
+		outline-offset: 2px;
+	}
+
+	@keyframes pop {
+		from {
+			opacity: 0;
+			transform: translateY(12px) scale(0.96);
+		}
+	}
+	@keyframes fade {
+		from {
+			opacity: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.item,
+		.window[open] .card,
+		.window[open]::backdrop {
+			animation: none;
+		}
+		.tile {
+			transition: none;
+		}
+	}
+
+	@media (max-width: 760px) {
+		.card {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.win-media {
+			width: 100%;
+			height: auto;
+			margin-inline: auto;
+		}
+		.window[data-shape='tall'] .win-media {
+			width: min(100%, 52vh * var(--ratio));
+		}
+		.win-body {
+			border-left: none;
+			border-top: 1px solid rgb(64 64 64 / 0.12);
+			padding: 20px;
+		}
+		.window {
+			width: calc(100% - 32px);
+		}
+	}
+
+	@media (max-width: 640px) {
+		.intro {
+			padding-block: 56px 48px;
+		}
+		/* One column, like Cindy Ly's: screens full width, phones narrower so
+		   they don't fill the screen, left-aligned with the captions. */
+		.bento {
+			padding-block: 0 96px;
+			gap: 40px;
+		}
+		.row {
+			flex-direction: column;
+			gap: 40px;
+		}
+		.item {
+			flex: none;
+			width: 100%;
+		}
+		.item.tall {
+			width: 64%;
+		}
+		.cap-blurb {
+			font-size: 13px;
+		}
+	}
+</style>
